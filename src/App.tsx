@@ -23,7 +23,6 @@ function App() {
 
         // Écouter les changements d'authentification
         supabase.auth.onAuthStateChange((_event, session) => {
-            console.log('==> ~ _event:', _event);
             setUser(session?.user ?? null);
         });
     }, []);

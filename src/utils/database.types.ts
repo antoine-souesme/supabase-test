@@ -19,18 +19,21 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          image_url: string | null
           title: string
         }
         Insert: {
           created_at?: string
           description?: string | null
           id?: string
+          image_url?: string | null
           title: string
         }
         Update: {
           created_at?: string
           description?: string | null
           id?: string
+          image_url?: string | null
           title?: string
         }
         Relationships: []

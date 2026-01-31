@@ -1,13 +1,9 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { Tables } from "../../../utils/database.types";
 import supabase from "../../../utils/supabase";
 
-interface Book {
-    id: string;
-    created_at: string;
-    title: string;
-    description: string | null;
-}
+type Book = Tables<'books'>;
 
 export default function BookList() {
     const [books, setBooks] = useState<Book[]>([]);
@@ -33,7 +29,6 @@ export default function BookList() {
                     schema: 'public',
                     table: 'books'
                 }, (payload) => {
-                    console.log('Changement reçu:', payload);
 
                     if (payload.eventType === 'INSERT') {
                         // Ajouter le nouveau livre au début de la liste
@@ -72,6 +67,7 @@ export default function BookList() {
         const { error } = await supabase.from('books').insert({
             title: randomTitle,
             description: `Description de ${randomTitle}`
+            // image_url sera automatiquement défini par le trigger
         });
 
         if (error) {
@@ -115,8 +111,15 @@ export default function BookList() {
                     <div className="grid gap-4">
                         {books.map((book) => (
                             <div key={book.id} className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
-                                <div className="flex items-start justify-between">
-                                    <div className="flex-1">
+                                <div className="flex items-start gap-4">
+                                    {book.image_url && (
+                                        <img
+                                            src={book.image_url}
+                                            alt={book.title}
+                                            className="w-24 h-36 object-cover rounded-md shrink-0 shadow-sm"
+                                        />
+                                    )}
+                                    <div className="flex-1 min-w-0">
                                         <h3 className="text-xl font-semibold text-gray-900 mb-2">{book.title}</h3>
                                         {book.description && (
                                             <p className="text-gray-600 mb-3">{book.description}</p>
@@ -127,7 +130,7 @@ export default function BookList() {
                                     </div>
                                     <button
                                         onClick={() => deleteBook(book.id)}
-                                        className="ml-4 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors shrink-0"
                                         title="Supprimer ce livre"
                                     >
                                         <Trash2 className="w-5 h-5" />
